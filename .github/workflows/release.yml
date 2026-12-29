@@ -5,10 +5,14 @@ on:
     paths: [build.sh, install.sh, .github/workflows/release.yml]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    runs-on: ubuntu-${{ matrix.ubuntu }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
@@ -33,12 +37,35 @@ jobs:
           sudo env NGINX_MOD_TEST_DIR="$PWD/dist" bash install.sh replace
           sudo diff -r --no-dereference /tmp/before /etc/nginx
           curl -fsS http://127.0.0.1 | grep 'nginx-mod OK'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-${{ matrix.ubuntu }}
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ubuntu-*
+          path: packages
       - name: Publish verified release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sudo chown -R "$(id -u):$(id -g)" dist
-          cp install.sh dist/
+          mkdir dist
+          cp install.sh packages/ubuntu-24.04/*-LICENSE dist/
+          for os in 24.04 26.04; do
+            dir="packages/ubuntu-$os"
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+            cp "$dir"/*-ubuntu"$os"-amd64.tar.gz dist/
+            cp "$dir/build.txt" "dist/build-$os.txt"
+          done
           cd dist
           sha256sum *.tar.gz install.sh > SHA256SUMS
-          gh release create "v1.31.11-r$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" --target "$GITHUB_SHA" --title "nginx 1.31.11 · Ubuntu 24.04 amd64 · build $GITHUB_RUN_NUMBER" --notes-file build.txt ./*
+          gh release create "v1.31.11-r$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" --target "$GITHUB_SHA" --title "nginx 1.31.11 · Ubuntu 24.04 / 26.04 amd64 · build $GITHUB_RUN_NUMBER" --notes "install.sh selects the matching Ubuntu amd64 binary automatically." ./*
