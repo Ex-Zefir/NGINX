@@ -1,0 +1,36 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [install.sh, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify static OpenSSL
+        run: |
+          sudo env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" GITHUB_ACTIONS=true JOBS=4 bash install.sh install
+          curl -fsS http://127.0.0.1 | grep 'nginx-mod OK'
+          sudo nginx -t
+          sudo nginx -V
+          readelf -d /usr/sbin/nginx
+          sudo cp -a /etc/nginx /tmp/before
+          sudo env JOBS=4 bash install.sh replace
+          sudo diff -r --no-dereference /tmp/before /etc/nginx
+          curl -fsS http://127.0.0.1 | grep 'nginx-mod OK'
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" dist
+          cp install.sh dist/
+          cd dist
+          sha256sum *.tar.gz install.sh > SHA256SUMS
+          gh release create "v1.31.11-r$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" --target "$GITHUB_SHA" --title "nginx 1.31.11 · Ubuntu 24.04 amd64 · build $GITHUB_RUN_NUMBER" --notes-file build.txt ./*
