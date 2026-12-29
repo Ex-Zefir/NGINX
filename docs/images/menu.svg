@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="296" viewBox="0 0 1200 296">
+<defs>
+<linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#081624"/><stop offset="1" stop-color="#102c34"/></linearGradient>
+<linearGradient id="top" x2=".8" y2=".9"><stop stop-color="#47f4ba"/><stop offset="1" stop-color="#0d9986"/></linearGradient>
+<linearGradient id="face"><stop stop-color="#193a4c"/><stop offset="1" stop-color="#0d202f"/></linearGradient>
+<pattern id="grid" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M0 14L24 0 48 14 24 28Z" fill="none" stroke="#77c8bb" stroke-opacity=".1"/></pattern>
+</defs>
+<rect width="1200" height="296" rx="24" fill="url(#bg)"/>
+<g font-family="Arial, DejaVu Sans, sans-serif" fill="#f3fcff"><rect x="25" y="24" width="1150" height="248" rx="14" fill="#07131f"/><circle cx="58" cy="53" r="7" fill="#fa8384"/><circle cx="83" cy="53" r="7" fill="#ffcb76"/><circle cx="108" cy="53" r="7" fill="#62f4bd"/><text x="149" y="60" font-size="20" fill="#b1c9d4" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace">install.sh</text>
+<path d="M50 80H1150" fill="none" stroke="#203544" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58" y="125" font-size="26" fill="#e2ebf5" font-weight="400" font-family="Consolas, DejaVu Sans Mono, monospace">1) Установка с нуля</text>
+<text x="58" y="169" font-size="26" fill="#e2ebf5" font-weight="400" font-family="Consolas, DejaVu Sans Mono, monospace">2) Замена nginx</text>
+<text x="58" y="213" font-size="26" fill="#62f4bd" font-weight="400" font-family="Consolas, DejaVu Sans Mono, monospace">3) Проверка совместимости без замены</text>
+
+<text x="58" y="253" font-size="26" fill="#62f4bd" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace">&gt; 3</text>
+<rect x="115" y="232" width="12" height="24" rx="1" fill="#62f4bd"/>
+<path d="M680 203H747V153H780" fill="none" stroke="#62f4bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="680" cy="203" r="5" fill="#62f4bd"/>
+<text x="804" y="148" font-size="25" fill="#f3fcff" font-weight="700" >nginx уже установлен?</text>
+<text x="804" y="186" font-size="23" fill="#b1c9d4" font-weight="400" >Начните с проверки.</text>
+<text x="804" y="220" font-size="23" fill="#b1c9d4" font-weight="400" >Служба продолжит работу.</text>
+</g></svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="388" viewBox="0 0 1200 388">
+<defs>
+<linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#081624"/><stop offset="1" stop-color="#102c34"/></linearGradient>
+<linearGradient id="top" x2=".8" y2=".9"><stop stop-color="#47f4ba"/><stop offset="1" stop-color="#0d9986"/></linearGradient>
+<linearGradient id="face"><stop stop-color="#193a4c"/><stop offset="1" stop-color="#0d202f"/></linearGradient>
+<pattern id="grid" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M0 14L24 0 48 14 24 28Z" fill="none" stroke="#77c8bb" stroke-opacity=".1"/></pattern>
+</defs>
+<rect width="1200" height="388" rx="24" fill="url(#bg)"/>
+<g font-family="Arial, DejaVu Sans, sans-serif" fill="#f3fcff"><rect x="532" y="0" width="668" height="388" rx="24" fill="url(#grid)"/>
+<path d="M570 340l120 -70h80l110 -64 245 -143" fill="none" stroke="#198c82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="570" cy="340" r="4" fill="#62f4bd"/><path d="M600 344l125 -73h80l110 -64 245 -143" fill="none" stroke="#28c6a9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="600" cy="344" r="4" fill="#62f4bd"/><path d="M630 348l130 -76h80l110 -64 245 -143" fill="none" stroke="#62f4bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="630" cy="348" r="4" fill="#62f4bd"/>
+<g transform="translate(890 234)">
+<path d="M-170 0V43L0 132V89Z" fill="url(#face)" stroke="#337582" stroke-width="2"/>
+<path d="M170 0V43L0 132V89Z" fill="#081b2b" stroke="#266376" stroke-width="2"/>
+<path d="M-170 0L0 -86 170 0 0 89Z" fill="#1a4f5c" stroke="#69eec4" stroke-width="2"/>
+<circle cx="-144" cy="36" r="4" fill="#62f4bd"/><circle cx="-129" cy="44" r="4" fill="#62f4bd"/><circle cx="-114" cy="52" r="4" fill="#f7cd78"/>
+<path d="M30 83v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 77.8v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 72.6v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 67.4v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 62.2v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 57v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 51.8v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 46.6v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 41.4v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 36.199999999999996v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 31v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 25.799999999999997v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-85 67l64 34" fill="none" stroke="#62f4bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g><g transform="translate(890 169)">
+<path d="M-170 0V43L0 132V89Z" fill="url(#face)" stroke="#337582" stroke-width="2"/>
+<path d="M170 0V43L0 132V89Z" fill="#081b2b" stroke="#266376" stroke-width="2"/>
+<path d="M-170 0L0 -86 170 0 0 89Z" fill="#1a4f5c" stroke="#69eec4" stroke-width="2"/>
+<circle cx="-144" cy="36" r="4" fill="#62f4bd"/><circle cx="-129" cy="44" r="4" fill="#62f4bd"/><circle cx="-114" cy="52" r="4" fill="#f7cd78"/>
+<path d="M30 83v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 77.8v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 72.6v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 67.4v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 62.2v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 57v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 51.8v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 46.6v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 41.4v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 36.199999999999996v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 31v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 25.799999999999997v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-85 67l64 34" fill="none" stroke="#62f4bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g><g transform="translate(890 104)">
+<path d="M-170 0V43L0 132V89Z" fill="url(#face)" stroke="#337582" stroke-width="2"/>
+<path d="M170 0V43L0 132V89Z" fill="#081b2b" stroke="#266376" stroke-width="2"/>
+<path d="M-170 0L0 -86 170 0 0 89Z" fill="url(#top)" stroke="#69eec4" stroke-width="2"/>
+<circle cx="-144" cy="36" r="4" fill="#62f4bd"/><circle cx="-129" cy="44" r="4" fill="#62f4bd"/><circle cx="-114" cy="52" r="4" fill="#f7cd78"/>
+<path d="M30 83v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 77.8v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 72.6v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 67.4v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 62.2v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 57v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 51.8v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 46.6v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 41.4v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 36.199999999999996v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 31v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 25.799999999999997v15" fill="none" stroke="#40808e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-85 67l64 34" fill="none" stroke="#62f4bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 .52 -1 .52 890 105)"><path d="M-54 -30L0 -61 54 -30V30L0 61 -54 30Z" fill="#072634"/><path d="M-22 26V-26L22 26V-26" stroke="#7cfada" stroke-width="12" stroke-linejoin="round" fill="none"/></g>
+<path d="M65 53l10 9 -10 9m18 0h14" fill="none" stroke="#62f4bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="112" y="70" font-size="21" fill="#62f4bd" font-weight="700" letter-spacing="3">EX-ZEFIR   /   UBUNTU   •   AMD64</text>
+
+<text x="54" y="201" font-size="138" fill="#f3fcff" font-weight="700" letter-spacing="-5">NGINX</text>
+
+<text x="63" y="252" font-size="31" fill="#b1c9d4" font-weight="400" >Готовые сборки для Ubuntu</text>
+
+<text x="64" y="324" font-size="24" fill="#62f4bd" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace">24.04   /   26.04</text>
+
+<path d="M304 300v28" fill="none" stroke="#3a6874" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="333" y="323" font-size="24" fill="#f3fcff" font-weight="700" >Статический OpenSSL</text>
+</g></svg>
