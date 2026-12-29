@@ -11,11 +11,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build and verify static OpenSSL
         run: |
+          sudo systemctl stop nginx apache2 || true
+          sudo apt-get purge -y nginx nginx-common
+          if [ -d /etc/nginx ]; then sudo mv /etc/nginx "$RUNNER_TEMP/runner-nginx"; fi
+          sudo systemctl daemon-reload
           sudo env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" GITHUB_ACTIONS=true JOBS=4 bash install.sh install
           curl -fsS http://127.0.0.1 | grep 'nginx-mod OK'
           sudo nginx -t
