@@ -2,7 +2,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [install.sh, .github/workflows/release.yml]
+    paths: [build.sh, install.sh, .github/workflows/release.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,13 +20,17 @@ jobs:
           sudo apt-get purge -y nginx nginx-common
           if [ -d /etc/nginx ]; then sudo mv /etc/nginx "$RUNNER_TEMP/runner-nginx"; fi
           sudo systemctl daemon-reload
-          sudo env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" GITHUB_ACTIONS=true JOBS=4 bash install.sh install
+          sudo env BUILD_ID="$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" JOBS=4 bash build.sh
+          sudo chown -R "$(id -u):$(id -g)" dist
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS)
+          sudo env NGINX_MOD_TEST_DIR="$PWD/dist" bash install.sh install
           curl -fsS http://127.0.0.1 | grep 'nginx-mod OK'
           sudo nginx -t
           sudo nginx -V
           readelf -d /usr/sbin/nginx
           sudo cp -a /etc/nginx /tmp/before
-          sudo env JOBS=4 bash install.sh replace
+          sudo env NGINX_MOD_TEST_DIR="$PWD/dist" bash install.sh check
+          sudo env NGINX_MOD_TEST_DIR="$PWD/dist" bash install.sh replace
           sudo diff -r --no-dereference /tmp/before /etc/nginx
           curl -fsS http://127.0.0.1 | grep 'nginx-mod OK'
       - name: Publish verified release
