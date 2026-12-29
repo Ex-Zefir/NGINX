@@ -41,8 +41,44 @@ jobs:
         with:
           name: ubuntu-${{ matrix.ubuntu }}
           path: dist/
-  publish:
+  migration:
     needs: build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ubuntu-26.04
+          path: dist
+      - name: Test Ubuntu dynamic stream, failed restart and migration
+        run: |
+          sudo systemctl stop apache2 || true
+          sudo apt-get update
+          sudo apt-get install -y nginx libnginx-mod-stream
+          printf '%s\n' 'load_module modules/ngx_stream_module.so;' 'events {}' 'stream { server { listen 127.0.0.1:19091; return "stream-ok"; } }' > original.conf
+          sudo cp original.conf /etc/nginx/nginx.conf
+          sudo systemctl restart nginx
+          cp /usr/sbin/nginx original.bin
+          run() { sudo env NGINX_MOD_TEST_DIR="$PWD/dist" bash install.sh "$1"; }
+          run check
+          cmp original.conf /etc/nginx/nginx.conf
+          sudo mkdir -p /etc/systemd/system/nginx.service.d
+          printf '%s\n' '[Service]' 'ExecStartPre=/usr/bin/grep -q ^load_module /etc/nginx/nginx.conf' | sudo tee /etc/systemd/system/nginx.service.d/test.conf
+          sudo systemctl daemon-reload
+          if run replace; then exit 1; fi
+          cmp original.bin /usr/sbin/nginx
+          cmp original.conf /etc/nginx/nginx.conf
+          systemctl is-active nginx
+          sudo rm /etc/systemd/system/nginx.service.d/test.conf
+          sudo systemctl daemon-reload
+          run replace
+          sed '1s/^/# /' original.conf | cmp - /etc/nginx/nginx.conf
+          sudo nginx -t
+          timeout 5 bash -c 'cat < /dev/tcp/127.0.0.1/19091' | grep stream-ok
+  publish:
+    needs: [build, migration]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
