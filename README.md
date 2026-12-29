@@ -1,16 +1,16 @@
-# nginx-mod
+# NGINX
 
 nginx 1.31.11 со всеми штатными модулями и статическим OpenSSL. Готовый релиз для **Ubuntu 24.04 и 26.04 amd64 с systemd**. На сервере компилятор не нужен.
 
 ## Быстрый запуск
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ex-Zefir/nginx-mod/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Ex-Zefir/NGINX/main/install.sh | sudo bash
 ```
 
 Меню читается через /dev/tty. Для запуска без меню замените sudo bash на sudo bash -s -- check, sudo bash -s -- install или sudo bash -s -- replace.
 
-Скрипт определяет версию Ubuntu по /etc/os-release, выбирает соответствующий архив для amd64 и загружает архив и SHA256SUMS из [последнего релиза](https://github.com/Ex-Zefir/nginx-mod/releases/latest), проверяет хеш, при необходимости устанавливает системные библиотеки через apt и размещает файлы Perl в отдельном каталоге релиза. При отсутствии совместимой сборки установка прекращается. Проверка check также может установить библиотеки и файлы Perl.
+Скрипт определяет версию Ubuntu по /etc/os-release, выбирает соответствующий архив для amd64 и загружает архив и SHA256SUMS из [последнего релиза](https://github.com/Ex-Zefir/NGINX/releases/latest), проверяет хеш, при необходимости устанавливает системные библиотеки через apt и размещает файлы Perl в отдельном каталоге релиза. При отсутствии совместимой сборки установка прекращается. Проверка check также может установить библиотеки и файлы Perl.
 
 1. Установка с нуля создаёт nginx.service, conf.d и sites-enabled. Нужен свободный TCP-порт 80. Для HTTPS и QUIC настройте сертификаты и порты.
 2. Замена проверяет конфигурацию текущим и новым nginx.
