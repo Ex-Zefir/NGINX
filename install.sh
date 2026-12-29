@@ -30,12 +30,27 @@ fresh() {
     die 'Обнаружен nginx. Установка отменена.'
   fi
 }
+service_args() {
+  local service=$1 args
+  test_args=()
+  [[ $service == *"path=$bin ;"* && $service != *"} {"* ]] ||
+    die 'Ожидался запуск /usr/sbin/nginx через nginx.service. Проверьте systemctl show nginx -p ExecStart.'
+  args=${service#*argv[]=}
+  args=${args%% ; ignore_errors=*}
+  case "$args" in
+    "$bin -c $conf/nginx.conf"|"$bin -c$conf/nginx.conf")
+      test_args=(-c "$conf/nginx.conf") ;;
+    *)
+      [[ ! $service =~ [[:space:]]-[cp] ]] ||
+        die 'Поддерживается только стандартный конфиг -c /etc/nginx/nginx.conf без переопределения префикса -p.' ;;
+  esac
+}
 existing() {
   [[ -f $bin && -x $bin && ! -L $bin && -f $conf/nginx.conf ]] || die 'Нестандартные пути nginx'
   local service
   service=$(systemctl show -p ExecStart --value nginx)
-  [[ $service == *"path=$bin ;"* && ! $service =~ [[:space:]]-[cp] ]] || die 'Нестандартный запуск nginx'
-  "$bin" -t
+  service_args "$service"
+  "$bin" -t "${test_args[@]}"
 }
 . /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 && $(dpkg --print-architecture) == amd64 ]] || die 'Релиз поддерживает только Ubuntu 24.04 amd64'
@@ -144,8 +159,8 @@ UNIT
   systemctl enable --now nginx
 else
   existing
-  [[ -d /var/lib/nginx ]] || die 'Нет /var/lib/nginx'
-  "$candidate" -t
+  if [[ ! -d /var/lib/nginx ]]; then mkdir -m 755 /var/lib/nginx; fi
+  "$candidate" -t "${test_args[@]}"
   if [[ $mode == check ]]; then echo 'Конфигурация прошла проверку'; exit 0; fi
   state=$(systemctl show -p ActiveState --value nginx)
   case $state in
@@ -161,7 +176,7 @@ else
   install -m755 "$candidate" "$stage"
   rollback=1
   mv -fT "$stage" "$bin"
-  "$bin" -t
+  "$bin" -t "${test_args[@]}"
   if ((active)); then
     systemctl restart nginx
     sleep 2
