@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 die() { echo "$*" >&2; exit 1; }
+. /etc/os-release
+[[ $ID == ubuntu && ( $VERSION_ID == 24.04 || $VERSION_ID == 26.04 ) && $(dpkg --print-architecture) == amd64 ]] || die 'Unsupported build platform'
 out="$PWD/dist"
 mkdir -p "$out"
 bin=/usr/sbin/nginx
@@ -43,7 +45,7 @@ cd "nginx-$nv"
 prefix=/usr/share/nginx
 user=www-data
 group=www-data
-perlpath=/usr/local/lib/nginx-mod/$nv-$sv-${BUILD_ID:?}/perl
+perlpath=/usr/local/lib/nginx-mod/$nv-$sv-${BUILD_ID:?}-$VERSION_ID/perl
 ./configure --with-openssl-opt=no-shared --with-pcre-jit --with-file-aio \
   --with-select_module --with-poll_module --with-control-api --with-http_json_module \
   --with-http_xslt_module --with-http_image_filter_module --with-http_geoip_module \
@@ -81,4 +83,4 @@ grep -F "built with OpenSSL ${sv#openssl-}" "$out/build.txt"
 ldd objs/nginx | awk '$3 ~ /^\// {print $3}' | while read -r lib; do
   dpkg-query -S "$(readlink -f "$lib")" 2>/dev/null || dpkg-query -S "$lib"
 done | cut -d: -f1 | sort -u > "$root/packages"
-tar -C "$root" -czf "$out/nginx-$nv-$sv-ubuntu24.04-amd64.tar.gz" usr conf packages
+tar -C "$root" -czf "$out/nginx-$nv-$sv-ubuntu$VERSION_ID-amd64.tar.gz" usr conf packages

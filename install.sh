@@ -53,7 +53,7 @@ existing() {
   "$bin" -t "${test_args[@]}"
 }
 . /etc/os-release
-[[ $ID == ubuntu && $VERSION_ID == 24.04 && $(dpkg --print-architecture) == amd64 ]] || die 'Релиз поддерживает только Ubuntu 24.04 amd64'
+[[ $ID == ubuntu && ( $VERSION_ID == 24.04 || $VERSION_ID == 26.04 ) && $(dpkg --print-architecture) == amd64 ]] || die 'Релиз поддерживает Ubuntu 24.04 и 26.04 amd64'
 if [[ $mode == install ]]; then fresh; else existing; fi
 tmp=$(mktemp -d /var/tmp/nginx-mod.XXXXXXXX)
 stage=
@@ -89,8 +89,8 @@ asset() {
   fi
 }
 asset SHA256SUMS
-file=$(awk '$2 ~ /^nginx-1\.31\.11-openssl-[0-9]+\.[0-9]+\.[0-9]+-ubuntu24\.04-amd64\.tar\.gz$/ {print $2}' SHA256SUMS)
-[[ -n $file && $file != *$'\n'* ]] || die 'В релизе нет подходящего архива'
+file=$(awk -v os="$VERSION_ID" '$2 ~ /^nginx-1\.31\.11-openssl-[0-9]+\.[0-9]+\.[0-9]+-ubuntu(24|26)\.04-amd64\.tar\.gz$/ && index($2, "-ubuntu" os "-amd64.") {print $2}' SHA256SUMS)
+[[ -n $file && $file != *$'\n'* ]] || die "В релизе нет единственного архива для Ubuntu $VERSION_ID amd64"
 echo "Загрузка $file"
 asset "$file"
 hash=$(awk -v f="$file" '$2==f {print $1}' SHA256SUMS)
@@ -100,7 +100,7 @@ tar --no-same-owner -xzf "$file"
 prefix=/usr/share/nginx
 candidate="$tmp/usr/sbin/nginx"
 version=${file#nginx-}
-version=${version%-ubuntu24.04-amd64.tar.gz}
+version=${version%-ubuntu$VERSION_ID-amd64.tar.gz}
 paths=("$tmp/usr/local/lib/nginx-mod/$version"-*/perl)
 [[ ${#paths[@]} == 1 && -f ${paths[0]}/nginx.pm && -s packages && -f conf/mime.types ]] || die 'Нужен новый формат архива nginx-mod'
 perlpath=${paths[0]#"$tmp"}
