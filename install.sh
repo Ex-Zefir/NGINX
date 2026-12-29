@@ -80,7 +80,7 @@ trap 'exit 130' INT TERM HUP
 cd "$tmp"
 fetch() { curl -q -fsSL --proto '=https' --retry 3 --connect-timeout 20 "$1" -o "$2"; }
 
-base=https://github.com/Ex-Zefir/nginx-mod/releases
+base=https://github.com/Ex-Zefir/NGINX/releases
 asset() {
   if [[ -n ${NGINX_MOD_TEST_DIR:-} ]]; then
     cp "$NGINX_MOD_TEST_DIR/$1" "$1"
