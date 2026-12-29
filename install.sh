@@ -57,20 +57,31 @@ existing() {
 if [[ $mode == install ]]; then fresh; else existing; fi
 tmp=$(mktemp -d /var/tmp/nginx-mod.XXXXXXXX)
 stage=
+preview=
+restore_conf=0
+main_conf=$conf/nginx.conf
 rollback=0
 active=0
 cleanup() {
   local rc=$?
   trap - EXIT
+  trap "" INT TERM HUP
   set +e
   if ((rollback)); then
     echo "Откат из $backup" >&2
+    if ((restore_conf)); then
+      if ! cp -a "$backup/nginx.conf" "$preview" || ! mv -fT "$preview" "$main_conf"; then
+        echo "Не удалось восстановить $main_conf из $backup/nginx.conf" >&2
+        active=0
+      fi
+    fi
     if cp -a "$backup/nginx" "$stage" && mv -fT "$stage" "$bin"; then
       if ((active)); then systemctl restart nginx || echo 'Проверьте службу вручную!' >&2; fi
     else
       echo "Ошибка восстановления! Бинарник в $backup" >&2
     fi
   fi
+  if [[ -n $preview ]]; then rm -f -- "$preview"; fi
   if [[ -n $stage ]]; then rm -f -- "$stage"; fi
   rm -rf -- "$tmp"
   exit "$rc"
@@ -160,7 +171,20 @@ UNIT
 else
   existing
   if [[ ! -d /var/lib/nginx ]]; then mkdir -m 755 /var/lib/nginx; fi
-  "$candidate" -t "${test_args[@]}"
+  # Keep the temporary file beside nginx.conf so relative includes still resolve.
+  stream_re='^[[:blank:]]*load_module[[:blank:]]+modules/ngx_stream_module\.so[[:blank:]]*;[[:blank:]]*(#.*)?$'
+  if grep -Eq "$stream_re" "$main_conf" && "$bin" -V 2>&1 | grep -w -- '--with-stream=dynamic' >/dev/null; then
+    [[ ! -L $main_conf && $(stat -c %h "$main_conf") == 1 ]] || die 'nginx.conf связан с другим файлом. Автозамена отключена.'
+    "$candidate" -V 2>&1 | grep -Eq -- '(^|[[:space:]])--with-stream([[:space:]]|$)' || die 'Встроенный stream не найден'
+    echo 'В новой сборке stream встроен. При замене будет закомментирована только загрузка modules/ngx_stream_module.so в nginx.conf.'
+    cp -a "$main_conf" "$tmp/original.conf"
+    preview=$(mktemp "$conf/.nginx-mod.XXXXXXXX")
+    cp -a "$tmp/original.conf" "$preview"
+    sed -E "\|$stream_re|s/^/# /" "$tmp/original.conf" > "$preview"
+    "$candidate" -t -c "$preview"
+  else
+    "$candidate" -t "${test_args[@]}"
+  fi
   if [[ $mode == check ]]; then echo 'Конфигурация прошла проверку'; exit 0; fi
   state=$(systemctl show -p ActiveState --value nginx)
   case $state in
@@ -174,7 +198,15 @@ else
   tar -C /etc -czf "$backup/config.tar.gz" nginx
   stage=$(mktemp /usr/sbin/.nginx-mod.XXXXXXXX)
   install -m755 "$candidate" "$stage"
+  if [[ -n $preview ]]; then
+    cmp -s "$tmp/original.conf" "$main_conf" || die 'nginx.conf изменился во время проверки. Повторите запуск.'
+    cp -a "$tmp/original.conf" "$backup/nginx.conf"
+  fi
   rollback=1
+  if [[ -n $preview ]]; then
+    restore_conf=1
+    mv -fT "$preview" "$main_conf"
+  fi
   mv -fT "$stage" "$bin"
   "$bin" -t "${test_args[@]}"
   if ((active)); then
