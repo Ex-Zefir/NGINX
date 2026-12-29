@@ -7,7 +7,7 @@ if [[ -z $mode ]]; then
   echo '1) Установка с нуля
 2) Замена nginx
 3) Проверка совместимости без замены'
-  read -rp '> ' mode
+  read -rp '> ' mode </dev/tty
 fi
 case $mode in
   1|install) mode=install ;;
@@ -37,9 +37,9 @@ existing() {
   [[ $service == *"path=$bin ;"* && ! $service =~ [[:space:]]-[cp] ]] || die 'Нестандартный запуск nginx'
   "$bin" -t
 }
+. /etc/os-release
+[[ $ID == ubuntu && $VERSION_ID == 24.04 && $(dpkg --print-architecture) == amd64 ]] || die 'Релиз поддерживает только Ubuntu 24.04 amd64'
 if [[ $mode == install ]]; then fresh; else existing; fi
-apt-get update
-apt-get install -y --no-install-recommends --no-remove build-essential libxslt1-dev libgd-dev libgeoip-dev libperl-dev libgoogle-perftools-dev libpcre2-dev zlib1g-dev perl curl ca-certificates gnupg
 tmp=$(mktemp -d /var/tmp/nginx-mod.XXXXXXXX)
 stage=
 rollback=0
@@ -65,75 +65,46 @@ trap 'exit 130' INT TERM HUP
 cd "$tmp"
 fetch() { curl -q -fsSL --proto '=https' --retry 3 --connect-timeout 20 "$1" -o "$2"; }
 
-fetch https://openssl-library.org/source/ ssl.html
-n=nginx-1.31.11.tar.gz
-s=$(grep -Eo 'openssl-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz' ssl.html | sort -Vu | tail -1)
-nv=${n#nginx-}
-nv=${nv%.tar.gz}
-sv=${s%.tar.gz}
-echo "Сборка nginx $nv + $sv"
-fetch "https://nginx.org/download/$n" "$n"
-echo "70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e  $n" | sha256sum -c -
-fetch "https://nginx.org/download/$n.asc" "$n.asc"
-export GNUPGHOME="$tmp/keys"
-mkdir -m700 "$GNUPGHOME"
-fetch https://nginx.org/en/pgp_keys.html keys.html
-grep -Eo '/keys/[a-zA-Z0-9_-]+\.key' keys.html | sort -u > keys.list
-while read -r key; do
-  fetch "https://nginx.org$key" signer.key
-  gpg --batch --import signer.key
-done < keys.list
-gpg --batch --verify "$n.asc" "$n"
-url="https://github.com/openssl/openssl/releases/download/$sv/$s"
-fetch "$url" "$s"
-fetch "$url.sha256" sum
-hash=$(grep -Eo '[a-fA-F0-9]{64}' sum)
-[[ ${#hash} == 64 ]] || die 'Ошибка SHA256'
-echo "$hash  $s" | sha256sum -c -
-tar xzf "$s"
-tar xzf "$n"
-cd "nginx-$nv"
+base=https://github.com/Ex-Zefir/nginx-mod/releases
+asset() {
+  if [[ -n ${NGINX_MOD_TEST_DIR:-} ]]; then
+    cp "$NGINX_MOD_TEST_DIR/$1" "$1"
+  else
+    fetch "$base/latest/download/$1" "$1"
+  fi
+}
+asset SHA256SUMS
+file=$(awk '$2 ~ /^nginx-1\.31\.11-openssl-[0-9]+\.[0-9]+\.[0-9]+-ubuntu24\.04-amd64\.tar\.gz$/ {print $2}' SHA256SUMS)
+[[ -n $file && $file != *$'\n'* ]] || die 'В релизе нет подходящего архива'
+echo "Загрузка $file"
+asset "$file"
+hash=$(awk -v f="$file" '$2==f {print $1}' SHA256SUMS)
+[[ $hash =~ ^[0-9a-f]{64}$ ]] || die 'Ошибка формата SHA256'
+echo "$hash  $file" | sha256sum -c -
+tar --no-same-owner -xzf "$file"
 prefix=/usr/share/nginx
-user=www-data
-group=www-data
-if [[ $mode != install ]]; then
-  flags=$("$bin" -V 2>&1)
-  [[ $flags == *"--conf-path=/etc/nginx/nginx.conf"* ]] || die 'Нестандартный nginx.conf'
-  for opt in prefix user group; do
-    if [[ $flags =~ --$opt=([^[:space:]]+) ]]; then printf -v "$opt" %s "${BASH_REMATCH[1]}"; fi
-  done
+candidate="$tmp/usr/sbin/nginx"
+version=${file#nginx-}
+version=${version%-ubuntu24.04-amd64.tar.gz}
+paths=("$tmp/usr/local/lib/nginx-mod/$version"-*/perl)
+[[ ${#paths[@]} == 1 && -f ${paths[0]}/nginx.pm && -s packages && -f conf/mime.types ]] || die 'Нужен новый формат архива nginx-mod'
+perlpath=${paths[0]#"$tmp"}
+test -x "$candidate"
+if ! ldd "$candidate" > deps || grep -q 'not found' deps || ! command -v perl >/dev/null; then
+  mapfile -t libs < packages
+  for lib in "${libs[@]}"; do [[ $lib =~ ^[a-z0-9][a-z0-9.+-]+$ ]] || die 'Ошибка списка зависимостей'; done
+  apt-get update
+  apt-get install -y --no-install-recommends --no-remove perl "${libs[@]}"
 fi
-perlpath=/usr/local/lib/nginx-mod/$nv-$sv/perl
-./configure --with-openssl-opt=no-shared --with-pcre-jit --with-file-aio \
-  --with-select_module --with-poll_module --with-control-api --with-http_json_module \
-  --with-http_xslt_module --with-http_image_filter_module --with-http_geoip_module \
-  --with-http_flv_module --with-http_mp4_module --with-http_degradation_module \
-  --with-http_perl_module --with-perl_modules_path="$perlpath" --with-mail --with-mail_ssl_module \
-  --with-stream_geoip_module --with-google_perftools_module --with-cpp_test_module \
-  --prefix="$prefix" --sbin-path="$bin" --conf-path="$conf/nginx.conf" \
-  --user="$user" --group="$group" --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock \
-  --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log \
-  --http-client-body-temp-path=/var/lib/nginx/body --http-proxy-temp-path=/var/lib/nginx/proxy \
-  --http-fastcgi-temp-path=/var/lib/nginx/fastcgi --http-uwsgi-temp-path=/var/lib/nginx/uwsgi \
-  --http-scgi-temp-path=/var/lib/nginx/scgi --with-openssl="$tmp/$sv" --with-compat --with-threads \
-  --with-http_ssl_module --with-http_v2_module --with-http_v3_module --with-http_realip_module \
-  --with-http_stub_status_module --with-http_auth_request_module --with-http_gzip_static_module \
-  --with-http_sub_module --with-http_slice_module --with-http_secure_link_module --with-http_dav_module \
-  --with-http_addition_module --with-http_gunzip_module --with-http_random_index_module \
-  --with-stream --with-stream_ssl_module --with-stream_ssl_preread_module --with-stream_realip_module
-make -j"${JOBS:-2}"
-readelf -d objs/nginx > dynamic.txt
-if grep -Eq 'NEEDED.*lib(ssl|crypto)\.' dynamic.txt; then die 'OpenSSL загружается динамически'; fi
-for lib in ssl crypto; do
-  test -s "$tmp/$sv/.openssl/lib/lib$lib.a"
-  grep -Fq "/lib/lib$lib.a" objs/Makefile
-done
-mkdir -p "$perlpath/auto/nginx"
-install -m644 objs/src/http/modules/perl/blib/lib/nginx.pm "$perlpath/"
-install -m755 objs/src/http/modules/perl/blib/arch/auto/nginx/nginx.so "$perlpath/auto/nginx/"
-version=$(objs/nginx -V 2>&1)
-echo "$version"
-[[ $version == *"built with OpenSSL ${sv#openssl-}"* ]] || die 'Неожиданная версия OpenSSL'
+"$candidate" -V
+if [[ -e $perlpath ]]; then
+  cmp "$tmp$perlpath/nginx.pm" "$perlpath/nginx.pm" &&
+    cmp "$tmp$perlpath/auto/nginx/nginx.so" "$perlpath/auto/nginx/nginx.so" ||
+    die 'Файлы Perl отличаются. Существующие файлы сохранены.'
+else
+  mkdir -p "$(dirname "$perlpath")"
+  cp -a "$tmp$perlpath" "$perlpath"
+fi
 if [[ $mode == install ]]; then
   fresh
   mkdir -p /var/log/nginx /var/lib/nginx "$prefix"
@@ -153,16 +124,8 @@ http {
 }
 CONF
   echo 'server { listen 80 default_server; location / { default_type text/plain; return 200 "nginx-mod OK\n"; } }' > "$conf/conf.d/default.conf"
-  objs/nginx -t
-    install -m755 objs/nginx "$bin"
-  if [[ -n ${GITHUB_WORKSPACE:-} && ${GITHUB_ACTIONS:-} == true ]]; then
-    out="$GITHUB_WORKSPACE/dist"
-    mkdir -p "$out"
-    cp LICENSE "$out/NGINX-LICENSE"
-    cp "$tmp/$sv/LICENSE.txt" "$out/OPENSSL-LICENSE"
-    echo "$version" > "$out/build.txt"
-    tar -C / -czf "$out/nginx-$nv-$sv-ubuntu24.04-amd64.tar.gz" usr/sbin/nginx "${perlpath#/}"
-  fi
+  "$candidate" -t
+  install -m755 "$candidate" "$bin"
   cat > "$unit" <<'UNIT'
 [Unit]
 Description=nginx-mod
@@ -182,7 +145,7 @@ UNIT
 else
   existing
   [[ -d /var/lib/nginx ]] || die 'Нет /var/lib/nginx'
-  objs/nginx -t
+  "$candidate" -t
   if [[ $mode == check ]]; then echo 'Конфигурация прошла проверку'; exit 0; fi
   state=$(systemctl show -p ActiveState --value nginx)
   case $state in
@@ -195,7 +158,7 @@ else
   cp -a "$bin" "$backup/nginx"
   tar -C /etc -czf "$backup/config.tar.gz" nginx
   stage=$(mktemp /usr/sbin/.nginx-mod.XXXXXXXX)
-  install -m755 objs/nginx "$stage"
+  install -m755 "$candidate" "$stage"
   rollback=1
   mv -fT "$stage" "$bin"
   "$bin" -t
